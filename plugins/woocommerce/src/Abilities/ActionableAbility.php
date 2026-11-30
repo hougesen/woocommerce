@@ -360,8 +360,8 @@ abstract class ActionableAbility extends Ability {
 	 * deleted, once the change is final. They are not wrapped, so an exception
 	 * stops the callbacks after it and reaches the caller.
 	 *
-	 * @param array<string, \WC_Data[]>                                       $own     The saved objects of each resource, from get_save_context().
-	 * @param array<string, mixed>                                            $context The context, from get_save_context().
+	 * @param array<string, \WC_Data[]>                                      $own     The saved objects of each resource, from get_save_context().
+	 * @param array<string, mixed>                                           $context The context, from get_save_context().
 	 * @param array<string, \SplObjectStorage<object, array<string, mixed>>> $sent    The sent field values of each namespace, from apply_fields().
 	 */
 	private static function after_save( array $own, array $context, array $sent ): void {
