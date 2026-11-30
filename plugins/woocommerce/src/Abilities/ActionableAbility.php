@@ -35,9 +35,9 @@ defined( 'ABSPATH' ) || exit;
  * Each ability saves its own object in save(). The ID and the type of an object
  * come from the callbacks of its resource, so the resource must be registered
  * with ExtensibleAbilities::register_resource(). An ability for a `WC_Data`
- * object uses WCDataSaveTrait. An ability for a `WP_Term` sets the new values on
- * the term in memory in change(), so the validators see them, and writes them
- * in its own save().
+ * object uses WCDataSaveTrait. An ability for a `WP_Term` or a `WP_Comment` sets the
+ * new values on the object in memory in change(), so the validators see them, and
+ * writes them in its own save().
  *
  * The object that load() returns is the primary object. An ability that saves
  * more objects returns them from change(). These are the secondary objects. The field
@@ -387,7 +387,7 @@ abstract class ActionableAbility extends Ability {
 	 * saves filled the caches with rows the rollback removed, so a read in the
 	 * same request would still see them. The `WC_Data` meta cache, the product type cache, the
 	 * product instance cache and the price lookup cache are separate from the post cache.
-	 * A term has its own object cache and meta cache.
+	 * A term and a comment have their own object cache and meta cache.
 	 *
 	 * @param array<int, array{0: object, 1: array, 2: string}> $objects The primary object and the secondary objects.
 	 * @param object[]                                          $deleted The objects the call deleted.
@@ -416,6 +416,10 @@ abstract class ActionableAbility extends Ability {
 				clean_post_cache( $id );
 			} elseif ( $id > 0 && $object instanceof \WC_Customer ) {
 				clean_user_cache( $id );
+			} elseif ( $id > 0 && $object instanceof \WP_Comment ) {
+				clean_comment_cache( $id );
+				wp_cache_delete( $id, 'comment_meta' );
+				clean_post_cache( (int) $object->comment_post_ID );
 			} elseif ( $id > 0 && $object instanceof \WP_Term ) {
 				clean_term_cache( $id, $object->taxonomy );
 				wp_cache_delete( $id, 'term_meta' );
