@@ -8,11 +8,15 @@ declare( strict_types=1 );
 namespace Automattic\WooCommerce\Tests\Internal\Abilities\Domain;
 
 use Automattic\WooCommerce\Internal\Abilities\Domain\CouponsQuery;
+use Automattic\WooCommerce\Tests\Internal\Abilities\ExtensibleAbilitiesTestTrait;
 
 /**
  * Tests coupon reads through the ability API.
  */
 class CouponsQueryTest extends \WC_Unit_Test_Case {
+
+	use ExtensibleAbilitiesTestTrait;
+
 	/**
 	 * Start each test with Core's resources registered, so the write abilities can read the ID of a coupon.
 	 */
