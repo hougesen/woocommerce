@@ -35,7 +35,7 @@ Do not use `destructive` for this. An ability with `destructive: false`, such as
 
 A test that needs the `extensible_abilities` feature on uses `Automattic\WooCommerce\Tests\Internal\Abilities\ExtensibleAbilitiesTestTrait`. Do not turn the feature on with `update_option()` alone, fire the init actions by hand, or reach into the registries of `ExtensibleAbilities` with reflection.
 
-- Call `enable_extensible_abilities()` to turn the feature on with Core's resources registered. Pass a callback to register the fields, validators, syncs or filters of the test.
+- Call `enable_extensible_abilities()` to turn the feature on with Core's resources registered. Pass a callback to register the fields, validators, during-save or after-save callbacks, or filters of the test.
 - Call `isolate_extensible_abilities()` when the test needs empty registries while the feature is off.
 - Do not restore anything by hand. The trait restores the registries after each test.
 
