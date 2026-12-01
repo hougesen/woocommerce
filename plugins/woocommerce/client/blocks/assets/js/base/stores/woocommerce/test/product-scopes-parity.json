@@ -165,6 +165,7 @@
 		},
 		"template": { "productId": 10, "variation": null },
 		"productScopes": {
+			"0": { "draftCartItem": { "id": 10, "quantity": 3 } },
 			"cap-a": { "draftCartItem": { "id": 11, "quantity": 2 } },
 			"cap-b": { "draftCartItem": { "id": 11, "quantity": 5 } },
 			"sunglasses": {
@@ -497,6 +498,20 @@
 				"baseProduct": 12,
 				"productVariation": null,
 				"product": 12,
+				"cartItem": null
+			}
+		},
+		{
+			"name": "a numeric scope name reads the record at that name",
+			"context": { "productId": 10, "scopeName": "0" },
+			"expected": {
+				"scopeName": "0",
+				"productId": 10,
+				"variation": null,
+				"draftCartItem": { "id": 10, "variation": null, "quantity": 3 },
+				"baseProduct": 10,
+				"productVariation": null,
+				"product": 10,
 				"cartItem": null
 			}
 		}

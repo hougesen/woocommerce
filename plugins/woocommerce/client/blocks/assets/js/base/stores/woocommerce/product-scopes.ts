@@ -540,10 +540,11 @@ store< { state: ProductScopesState } >(
 );
 
 // Adopts the seeds of each page, on load and after each client-side
-// navigation, at the names the client holds no record for.
+// navigation, at the names the client holds no record for. PHP serializes
+// seeds named 0, 1, … as a list, whose indexes are their names.
 watch( () => {
 	const seeds = getServerState( 'woocommerce' )?.productScopes;
-	if ( ! isPlainObject( seeds ) ) {
+	if ( typeof seeds !== 'object' || seeds === null ) {
 		return;
 	}
 	Object.entries( seeds ).forEach( ( [ scopeName, seed ] ) => {

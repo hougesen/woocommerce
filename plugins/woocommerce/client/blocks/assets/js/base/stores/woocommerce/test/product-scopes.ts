@@ -359,6 +359,21 @@ describe( 'woocommerce store – product scopes', () => {
 		).toBeNull();
 	} );
 
+	it( 'adopts seeds named 0, 1, …, which the server serializes as a list', () => {
+		const state = load( {
+			productScopes: [
+				{ draftCartItem: { id: 6, quantity: 2 } },
+				{ draftCartItem: { id: 10 } },
+			],
+		} );
+
+		expect(
+			scopeIn( state, { productId: 6, scopeName: '0' } ).draftCartItem
+				.quantity
+		).toBe( 2 );
+		expect( Object.keys( state.productScopes ) ).toEqual( [ '0', '1' ] );
+	} );
+
 	it( 'adopts a seed again on a later page after its record is deleted', () => {
 		const seeded = {
 			productScopes: { form: { draftCartItem: { id: 6, quantity: 2 } } },
