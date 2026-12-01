@@ -368,7 +368,7 @@
 			}
 		},
 		{
-			"name": "a variation id reads the variation and its parent",
+			"name": "a variation id with no selection reads the variation and its parent, and pairs with no line when it leaves an attribute as any",
 			"context": { "productId": 22 },
 			"expected": {
 				"scopeName": "_default",
@@ -379,6 +379,20 @@
 				"productVariation": 22,
 				"product": 22,
 				"cartItem": null
+			}
+		},
+		{
+			"name": "a variation id with no selection pairs with its line when it leaves no attribute as any",
+			"context": { "productId": 30 },
+			"expected": {
+				"scopeName": "_default",
+				"productId": 30,
+				"variation": null,
+				"draftCartItem": { "id": 30, "variation": null, "quantity": 1 },
+				"baseProduct": 7,
+				"productVariation": 30,
+				"product": 30,
+				"cartItem": "hoodie-blue-yes"
 			}
 		},
 		{

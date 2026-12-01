@@ -231,6 +231,9 @@ final class ProductScopes {
 		$base_product      = null;
 		$product_variation = null;
 		$paired_id         = $product_id;
+		// Whether every line holding the paired id holds the same attribute values, so a line pairs without a
+		// selection to match.
+		$pairs_any_line = false;
 
 		if ( null !== $product_id ) {
 			$own_variation = $state['productVariations'][ $product_id ] ?? null;
@@ -238,6 +241,7 @@ final class ProductScopes {
 			if ( is_array( $own_variation ) ) {
 				$base_product      = $state['products'][ $own_variation['parent'] ?? 0 ] ?? null;
 				$product_variation = $own_variation;
+				$pairs_any_line    = empty( $variation ) && self::leaves_no_attribute_as_any( $base_product, $product_id );
 			} else {
 				$base_product = $state['products'][ $product_id ] ?? null;
 
@@ -264,6 +268,7 @@ final class ProductScopes {
 			$cart_item = self::find_cart_line(
 				static fn( array $item ): bool => ( $item['id'] ?? null ) === $paired_id && (
 					'variation' !== ( $item['type'] ?? null ) ||
+					$pairs_any_line ||
 					self::selection_matches_entries(
 						$variation,
 						array_map(
@@ -287,6 +292,31 @@ final class ProductScopes {
 			'product'          => $product_variation ?? $base_product,
 			'cartItem'         => $cart_item,
 		);
+	}
+
+	/**
+	 * Whether the parent's variation summary gives each of the variation's attributes a value, leaving none as "any".
+	 *
+	 * @param mixed $base_product The parent product.
+	 * @param mixed $variation_id The variation id.
+	 * @return bool False when the parent or its summary of the variation is not loaded.
+	 */
+	private static function leaves_no_attribute_as_any( $base_product, $variation_id ): bool {
+		foreach ( self::field( $base_product, 'variations' ) ?? array() as $summary ) {
+			if ( self::field( $summary, 'id' ) !== $variation_id ) {
+				continue;
+			}
+
+			foreach ( self::field( $summary, 'attributes' ) ?? array() as $attribute ) {
+				if ( null === self::field( $attribute, 'value' ) ) {
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		return false;
 	}
 
 	/**

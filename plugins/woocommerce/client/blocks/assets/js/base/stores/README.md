@@ -318,7 +318,7 @@ A scope's props:
 | `baseProduct`      | Read-only. The product's entry in `state.products`, or the parent's for a variation.                          |
 | `productVariation` | Read-only. The loaded variation the selection matches, or `null`. An attribute the variation leaves as "any" matches any value the selection gives it, and doesn't match a selection that leaves it out. |
 | `product`          | Read-only. `productVariation` when there is one, else `baseProduct`.                                          |
-| `cartItem`         | Read-only. The line with the scope's `cartItemKey`; otherwise the line holding the product, or the variation the selection matches with the same attribute values. It follows the cart. |
+| `cartItem`         | Read-only. The line with the scope's `cartItemKey`; otherwise the line holding the product, or the variation the selection matches with the same attribute values. A `productId` that names a variation pairs without a selection only when the variation leaves no attribute as "any". It follows the cart. |
 
 Product and cart data the page did not load reads as `null`, so load the products, variations and cart the markup binds, as for `woocommerce/products`. The server resolves every prop from the same state the client reads, so directives render on first paint and hydration keeps them:
 

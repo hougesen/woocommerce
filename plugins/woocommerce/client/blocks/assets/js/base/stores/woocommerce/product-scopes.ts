@@ -218,12 +218,20 @@ const resolveProductData = (
 	let baseProduct: ProductResponseItem | null = null;
 	let productVariation: ProductResponseItem | null = null;
 	let pairedId = productId;
+	// Whether every line holding the paired id holds the same attribute
+	// values, so a line pairs without a selection to match.
+	let pairsAnyLine = false;
 
 	if ( productId !== null ) {
 		const ownVariation = state.productVariations?.[ productId ];
 		if ( ownVariation ) {
 			baseProduct = state.products?.[ ownVariation.parent ] ?? null;
 			productVariation = ownVariation;
+			pairsAnyLine =
+				! variation?.length &&
+				!! baseProduct?.variations
+					?.find( ( summary ) => summary.id === productId )
+					?.attributes.every( ( { value } ) => value !== null );
 		} else {
 			baseProduct = state.products?.[ productId ] ?? null;
 			const matched =
@@ -255,6 +263,7 @@ const resolveProductData = (
 					item.id === pairedId &&
 					( ! ( 'type' in item ) ||
 						item.type !== 'variation' ||
+						pairsAnyLine ||
 						selectionMatchesEntries(
 							variation,
 							( item.variation ?? [] ).map(
