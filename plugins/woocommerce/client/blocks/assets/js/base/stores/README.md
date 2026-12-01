@@ -296,6 +296,8 @@ The context a scope declares:
 | `scopeName`   | The key of the scope's record in `state.productScopes`. Any string; `_default` when absent or `null`. |
 | `cartItemKey` | Pairs the scope with the cart line that has this key.                                                |
 
+A scope reads a prop its own context doesn't declare from an ancestor's, as any `woocommerce` context does. So a scope inside another scope's markup declares its own `productId`, `scopeName` and `variation`, `null` for a selection it doesn't have. Otherwise it reads the outer scope's record or selection, and writing a selection changes the outer element's context.
+
 The state:
 
 | Property                  | Notes                                                                                                                     |
@@ -328,7 +330,7 @@ Product and cart data the page did not load reads as `null`, so load the product
 </div>
 ```
 
-On the server, the scope members exist once a `ProductsStore` loader or `BlocksSharedState::load_cart_state()` has run in the request, and PHP reads a scope as an array: `wp_interactivity_state( 'woocommerce' )['findProductScope']( array( 'productId' => 6 ) )`.
+On the server, the scope members exist once a `ProductsStore` loader or `BlocksSharedState::load_cart_state()` has run in the request, and PHP reads a scope as an array: `wp_interactivity_state( 'woocommerce' )['findProductScope']( array( 'productId' => 6 ) )`. `productScope` reads the element's context, so it resolves only while directives are processed: called from PHP elsewhere, it triggers a `_doing_it_wrong` notice and reads the `_default` scope. A directive can't pass a ref, so call `findProductScope` from code; bound in a directive, it renders nothing.
 
 #### Writing
 
@@ -344,7 +346,7 @@ state.productScope.draftCartItem.quantity = 2;
 state.productScope.draftCartItem[ 'wc-gift-demo/message' ] = 'Happy birthday!';
 ```
 
-`draftCartItem.id` and `draftCartItem.variation` are the same setters as `productId` and `variation`, and writing `null` to the selection clears it. Every scope with the same `scopeName` reads and writes one record, including one that declares no `productId`. `delete state.productScopes[ name ]` makes those scopes read their context or the template again, and `state.productScopes[ name ] = record` makes them read `record`. The store never clears a record by itself, after an add or otherwise.
+`draftCartItem.id` and `draftCartItem.variation` are the same setters as `productId` and `variation`, and writing `null` to the selection clears it. Deleting `draftCartItem.quantity` makes it read 1 again. Every scope with the same `scopeName` reads and writes one record, including one that declares no `productId`. The record's product comes before the one the markup declares, so scopes that share a name share their product too, across pages included. Scopes that declare no name all share the `_default` record, so give each form its own name. `delete state.productScopes[ name ]` makes those scopes read their context or the template again, and `state.productScopes[ name ] = record` makes them read `record`. The store never clears a record by itself, after an add or otherwise.
 
 #### Records across navigation, and seeds
 
@@ -369,7 +371,7 @@ A seed is the scope's record during server rendering and when the page loads. On
 
 #### `findProductScope( ref )`
 
-With a `scopeName`, the ref reads and writes as `state.productScope` does in markup that declares that context. Without one, it is read-only: its draft is the one record whose `id` is the ref's `productId`, and whose selection matches the ref's when the ref gives one. When no record or several match, it reads the ref's product with quantity 1 and `scopeName` `null`. `cartItem` pairs by the ref either way, so a widget can read a product's cart line:
+With a `scopeName`, the ref reads and writes as `state.productScope` does in markup that declares that context, and a product or selection written through it is also written to the ref object. Without one, it is read-only, and a write throws a `TypeError`. Its draft is the one record whose `id` is the ref's `productId`, and whose selection matches the ref's when the ref gives one. When no record or several match, it reads the ref's product with quantity 1 and `scopeName` `null`. `cartItem` pairs by the ref either way, so a widget can read a product's cart line:
 
 ```ts
 const line = state.findProductScope( { productId: 11 } ).cartItem;
@@ -379,7 +381,7 @@ A ref with only a `cartItemKey` addresses that line's product and selection.
 
 #### Adding a scope's draft to the cart
 
-Post the draft with `addCartItem`. Extension props in the draft, such as `'wc-gift-demo/message'`, are not posted:
+Post the draft with `addCartItem`, which needs the payload: called without one, it throws rather than posting the scope's draft. Extension props in the draft, such as `'wc-gift-demo/message'`, are not posted:
 
 ```ts
 *addToCart() {
