@@ -73,6 +73,17 @@ class SingleProductTemplate extends AbstractTemplate {
 						'variationId' => null,
 					)
 				);
+
+				// Name the page's product for the `woocommerce` store's product scopes.
+				wp_interactivity_state(
+					'woocommerce',
+					array(
+						'template' => array(
+							'productId' => $product->get_id(),
+							'variation' => null,
+						),
+					)
+				);
 			}
 		}
 	}
