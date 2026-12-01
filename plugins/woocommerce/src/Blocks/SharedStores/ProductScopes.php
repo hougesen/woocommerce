@@ -76,7 +76,7 @@ final class ProductScopes {
 	 * @return array The scope's props.
 	 */
 	private static function resolve_named_scope( array $declared ): array {
-		$scope_name = $declared['scopeName'] ?? self::DEFAULT_SCOPE_NAME;
+		$scope_name = is_scalar( $declared['scopeName'] ?? null ) ? (string) $declared['scopeName'] : self::DEFAULT_SCOPE_NAME;
 		$records    = self::get_state()['productScopes'] ?? array();
 		$record     = is_array( $records ) ? ( $records[ $scope_name ] ?? null ) : null;
 
