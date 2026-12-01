@@ -303,7 +303,7 @@ The state:
 | `productScope`            | The scope the element's `woocommerce` context declares, ancestors included.                                               |
 | `findProductScope( ref )` | The same, for a ref shaped like the context, with `productId` or `cartItemKey`. See below.                                |
 | `productScopes`           | Every scope's record, `{ draftCartItem }`, by scope name. Kept across client-side navigation; a full page load starts from the page's seeds. |
-| `template`                | `{ productId, variation }`: the product the page renders. The Single Product template names its product; any other page names none. Read-only; it follows client-side navigation. |
+| `template`                | `{ productId, variation }`: the product the page renders. On a block theme, the Single Product template names its product; other pages, and a classic theme's product pages, name none. Read-only; it follows client-side navigation. |
 
 A scope's props:
 
