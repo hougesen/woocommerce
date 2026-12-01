@@ -413,7 +413,7 @@ reset() {
 },
 ```
 
-The scope then reads its seed, or its declared product and selection with quantity 1. Deleting the record alone is not enough: a product or selection written through the scope stays in the element's context, and the scope reads it after the delete.
+The scope then reads its seed, or its declared product and selection with quantity 1: the template's, when the markup declares no `productId`. Deleting the record alone is not enough: a product or selection written through the scope stays in the element's context, and the scope reads it after the delete.
 
 ### The `addCartItem` outcome contract
 
