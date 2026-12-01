@@ -1,0 +1,504 @@
+{
+	"state": {
+		"products": {
+			"6": {
+				"id": 6,
+				"parent": 0,
+				"type": "variable",
+				"name": "V-Neck T-Shirt",
+				"attributes": [
+					{
+						"name": "Color",
+						"taxonomy": "pa_color",
+						"terms": [
+							{ "name": "Blue", "slug": "blue" },
+							{ "name": "Green", "slug": "green" },
+							{ "name": "Red", "slug": "red" }
+						]
+					},
+					{
+						"name": "Size",
+						"taxonomy": "pa_size",
+						"terms": [
+							{ "name": "Large", "slug": "large" },
+							{ "name": "Medium", "slug": "medium" },
+							{ "name": "Small", "slug": "small" }
+						]
+					}
+				],
+				"variations": [
+					{
+						"id": 20,
+						"attributes": [
+							{ "name": "Color", "value": "red" },
+							{ "name": "Size", "value": null }
+						]
+					},
+					{
+						"id": 21,
+						"attributes": [
+							{ "name": "Color", "value": "green" },
+							{ "name": "Size", "value": null }
+						]
+					},
+					{
+						"id": 22,
+						"attributes": [
+							{ "name": "Color", "value": "blue" },
+							{ "name": "Size", "value": null }
+						]
+					}
+				]
+			},
+			"7": {
+				"id": 7,
+				"parent": 0,
+				"type": "variable",
+				"name": "Hoodie",
+				"attributes": [
+					{
+						"name": "Color",
+						"taxonomy": "pa_color",
+						"terms": [
+							{ "name": "Blue", "slug": "blue" },
+							{ "name": "Green", "slug": "green" },
+							{ "name": "Red", "slug": "red" }
+						]
+					},
+					{
+						"name": "Logo",
+						"taxonomy": null,
+						"terms": [
+							{ "name": "Yes", "slug": "Yes" },
+							{ "name": "No", "slug": "No" }
+						]
+					}
+				],
+				"variations": [
+					{
+						"id": 30,
+						"attributes": [
+							{ "name": "Color", "value": "blue" },
+							{ "name": "Logo", "value": "Yes" }
+						]
+					},
+					{
+						"id": 25,
+						"attributes": [
+							{ "name": "Color", "value": "blue" },
+							{ "name": "Logo", "value": "No" }
+						]
+					}
+				]
+			},
+			"10": {
+				"id": 10,
+				"parent": 0,
+				"type": "simple",
+				"name": "Beanie",
+				"attributes": [],
+				"variations": []
+			},
+			"11": {
+				"id": 11,
+				"parent": 0,
+				"type": "simple",
+				"name": "Cap",
+				"attributes": [],
+				"variations": []
+			},
+			"12": {
+				"id": 12,
+				"parent": 0,
+				"type": "simple",
+				"name": "Sunglasses",
+				"attributes": [],
+				"variations": []
+			}
+		},
+		"productVariations": {
+			"20": { "id": 20, "parent": 6, "type": "variation", "name": "V-Neck T-Shirt - Red" },
+			"21": { "id": 21, "parent": 6, "type": "variation", "name": "V-Neck T-Shirt - Green" },
+			"22": { "id": 22, "parent": 6, "type": "variation", "name": "V-Neck T-Shirt - Blue" },
+			"30": { "id": 30, "parent": 7, "type": "variation", "name": "Hoodie - Blue, Yes" }
+		},
+		"cart": {
+			"items": [
+				{
+					"key": "hoodie-blue-yes",
+					"id": 30,
+					"type": "variation",
+					"quantity": 1,
+					"variation": [
+						{ "raw_attribute": "attribute_logo", "attribute": "Logo", "value": "Yes" },
+						{ "raw_attribute": "attribute_pa_color", "attribute": "Color", "value": "Blue" }
+					]
+				},
+				{
+					"key": "vneck-blue-medium",
+					"id": 22,
+					"type": "variation",
+					"quantity": 1,
+					"variation": [
+						{ "raw_attribute": "attribute_pa_color", "attribute": "Color", "value": "Blue" },
+						{ "raw_attribute": "attribute_pa_size", "attribute": "Size", "value": "Medium" }
+					]
+				},
+				{
+					"key": "vneck-blue-small",
+					"id": 22,
+					"type": "variation",
+					"quantity": 3,
+					"variation": [
+						{ "raw_attribute": "attribute_pa_color", "attribute": "Color", "value": "Blue" },
+						{ "raw_attribute": "attribute_pa_size", "attribute": "Size", "value": "Small" }
+					]
+				},
+				{
+					"key": "cap",
+					"id": 11,
+					"type": "simple",
+					"quantity": 2,
+					"variation": []
+				}
+			]
+		},
+		"template": { "productId": 10, "variation": null },
+		"productScopes": {
+			"cap-a": { "draftCartItem": { "id": 11, "quantity": 2 } },
+			"cap-b": { "draftCartItem": { "id": 11, "quantity": 5 } },
+			"sunglasses": {
+				"draftCartItem": { "id": 12, "quantity": 4, "wc-gift-demo/message": "Happy birthday!" }
+			},
+			"vneck-form": {
+				"draftCartItem": {
+					"id": 6,
+					"variation": [
+						{ "attribute": "Color", "value": "blue" },
+						{ "attribute": "Size", "value": "small" }
+					],
+					"quantity": 2
+				}
+			}
+		}
+	},
+	"cases": [
+		{
+			"name": "a selection by term slug matches the variation that leaves Size as any, and pairs with its own line",
+			"context": {
+				"productId": 6,
+				"scopeName": "form",
+				"variation": [
+					{ "attribute": "Color", "value": "blue" },
+					{ "attribute": "Size", "value": "medium" }
+				]
+			},
+			"expected": {
+				"scopeName": "form",
+				"productId": 6,
+				"variation": [
+					{ "attribute": "Color", "value": "blue" },
+					{ "attribute": "Size", "value": "medium" }
+				],
+				"draftCartItem": {
+					"id": 6,
+					"variation": [
+						{ "attribute": "Color", "value": "blue" },
+						{ "attribute": "Size", "value": "medium" }
+					],
+					"quantity": 1
+				},
+				"baseProduct": 6,
+				"productVariation": 22,
+				"product": 22,
+				"cartItem": "vneck-blue-medium"
+			}
+		},
+		{
+			"name": "a selection by term name matches the same variation and pairs with its own line",
+			"context": {
+				"productId": 6,
+				"scopeName": "form",
+				"variation": [
+					{ "attribute": "Color", "value": "Blue" },
+					{ "attribute": "Size", "value": "Small" }
+				]
+			},
+			"expected": {
+				"scopeName": "form",
+				"productId": 6,
+				"variation": [
+					{ "attribute": "Color", "value": "Blue" },
+					{ "attribute": "Size", "value": "Small" }
+				],
+				"draftCartItem": {
+					"id": 6,
+					"variation": [
+						{ "attribute": "Color", "value": "Blue" },
+						{ "attribute": "Size", "value": "Small" }
+					],
+					"quantity": 1
+				},
+				"baseProduct": 6,
+				"productVariation": 22,
+				"product": 22,
+				"cartItem": "vneck-blue-small"
+			}
+		},
+		{
+			"name": "a selection that leaves out an any attribute matches no variation",
+			"context": {
+				"productId": 6,
+				"scopeName": "form",
+				"variation": [ { "attribute": "Color", "value": "blue" } ]
+			},
+			"expected": {
+				"scopeName": "form",
+				"productId": 6,
+				"variation": [ { "attribute": "Color", "value": "blue" } ],
+				"draftCartItem": {
+					"id": 6,
+					"variation": [ { "attribute": "Color", "value": "blue" } ],
+					"quantity": 1
+				},
+				"baseProduct": 6,
+				"productVariation": null,
+				"product": 6,
+				"cartItem": null
+			}
+		},
+		{
+			"name": "the parent id with a selection pairs with the line the cart created for its variation",
+			"context": {
+				"productId": 7,
+				"variation": [
+					{ "attribute": "Color", "value": "blue" },
+					{ "attribute": "Logo", "value": "Yes" }
+				]
+			},
+			"expected": {
+				"scopeName": "_default",
+				"productId": 7,
+				"variation": [
+					{ "attribute": "Color", "value": "blue" },
+					{ "attribute": "Logo", "value": "Yes" }
+				],
+				"draftCartItem": {
+					"id": 7,
+					"variation": [
+						{ "attribute": "Color", "value": "blue" },
+						{ "attribute": "Logo", "value": "Yes" }
+					],
+					"quantity": 1
+				},
+				"baseProduct": 7,
+				"productVariation": 30,
+				"product": 30,
+				"cartItem": "hoodie-blue-yes"
+			}
+		},
+		{
+			"name": "a cartItemKey pairs with that line",
+			"context": {
+				"productId": 6,
+				"cartItemKey": "vneck-blue-medium",
+				"variation": [
+					{ "attribute": "Color", "value": "blue" },
+					{ "attribute": "Size", "value": "small" }
+				]
+			},
+			"expected": {
+				"scopeName": "_default",
+				"productId": 6,
+				"variation": [
+					{ "attribute": "Color", "value": "blue" },
+					{ "attribute": "Size", "value": "small" }
+				],
+				"draftCartItem": {
+					"id": 6,
+					"variation": [
+						{ "attribute": "Color", "value": "blue" },
+						{ "attribute": "Size", "value": "small" }
+					],
+					"quantity": 1
+				},
+				"baseProduct": 6,
+				"productVariation": 22,
+				"product": 22,
+				"cartItem": "vneck-blue-medium"
+			}
+		},
+		{
+			"name": "a context that declares no product reads the template's",
+			"context": {},
+			"expected": {
+				"scopeName": "_default",
+				"productId": 10,
+				"variation": null,
+				"draftCartItem": { "id": 10, "variation": null, "quantity": 1 },
+				"baseProduct": 10,
+				"productVariation": null,
+				"product": 10,
+				"cartItem": null
+			}
+		},
+		{
+			"name": "a record is read before the declared product",
+			"context": { "productId": 10, "scopeName": "vneck-form" },
+			"expected": {
+				"scopeName": "vneck-form",
+				"productId": 6,
+				"variation": [
+					{ "attribute": "Color", "value": "blue" },
+					{ "attribute": "Size", "value": "small" }
+				],
+				"draftCartItem": {
+					"id": 6,
+					"variation": [
+						{ "attribute": "Color", "value": "blue" },
+						{ "attribute": "Size", "value": "small" }
+					],
+					"quantity": 2
+				},
+				"baseProduct": 6,
+				"productVariation": 22,
+				"product": 22,
+				"cartItem": "vneck-blue-small"
+			}
+		},
+		{
+			"name": "a variation id reads the variation and its parent",
+			"context": { "productId": 22 },
+			"expected": {
+				"scopeName": "_default",
+				"productId": 22,
+				"variation": null,
+				"draftCartItem": { "id": 22, "variation": null, "quantity": 1 },
+				"baseProduct": 6,
+				"productVariation": 22,
+				"product": 22,
+				"cartItem": null
+			}
+		},
+		{
+			"name": "a product that is not loaded reads empty",
+			"context": { "productId": 99 },
+			"expected": {
+				"scopeName": "_default",
+				"productId": 99,
+				"variation": null,
+				"draftCartItem": { "id": 99, "variation": null, "quantity": 1 },
+				"baseProduct": null,
+				"productVariation": null,
+				"product": null,
+				"cartItem": null
+			}
+		},
+		{
+			"name": "a ref matching two records reads the default draft and still pairs its cart line",
+			"ref": { "productId": 11 },
+			"expected": {
+				"scopeName": null,
+				"productId": 11,
+				"variation": null,
+				"draftCartItem": { "id": 11, "variation": null, "quantity": 1 },
+				"baseProduct": 11,
+				"productVariation": null,
+				"product": 11,
+				"cartItem": "cap"
+			}
+		},
+		{
+			"name": "a ref matching one record reads it",
+			"ref": { "productId": 12 },
+			"expected": {
+				"scopeName": "sunglasses",
+				"productId": 12,
+				"variation": null,
+				"draftCartItem": {
+					"id": 12,
+					"variation": null,
+					"quantity": 4,
+					"wc-gift-demo/message": "Happy birthday!"
+				},
+				"baseProduct": 12,
+				"productVariation": null,
+				"product": 12,
+				"cartItem": null
+			}
+		},
+		{
+			"name": "a ref with a selection matches the record with the same terms",
+			"ref": {
+				"productId": 6,
+				"variation": [
+					{ "attribute": "Color", "value": "Blue" },
+					{ "attribute": "Size", "value": "Small" }
+				]
+			},
+			"expected": {
+				"scopeName": "vneck-form",
+				"productId": 6,
+				"variation": [
+					{ "attribute": "Color", "value": "blue" },
+					{ "attribute": "Size", "value": "small" }
+				],
+				"draftCartItem": {
+					"id": 6,
+					"variation": [
+						{ "attribute": "Color", "value": "blue" },
+						{ "attribute": "Size", "value": "small" }
+					],
+					"quantity": 2
+				},
+				"baseProduct": 6,
+				"productVariation": 22,
+				"product": 22,
+				"cartItem": "vneck-blue-small"
+			}
+		},
+		{
+			"name": "a ref with only a cartItemKey addresses that line's product",
+			"ref": { "cartItemKey": "hoodie-blue-yes" },
+			"expected": {
+				"scopeName": null,
+				"productId": 30,
+				"variation": [
+					{ "attribute": "Logo", "value": "Yes" },
+					{ "attribute": "Color", "value": "Blue" }
+				],
+				"draftCartItem": {
+					"id": 30,
+					"variation": [
+						{ "attribute": "Logo", "value": "Yes" },
+						{ "attribute": "Color", "value": "Blue" }
+					],
+					"quantity": 1
+				},
+				"baseProduct": 7,
+				"productVariation": 30,
+				"product": 30,
+				"cartItem": "hoodie-blue-yes"
+			}
+		},
+		{
+			"name": "a ref with a scopeName reads the record at that name",
+			"ref": { "productId": 10, "scopeName": "sunglasses" },
+			"expected": {
+				"scopeName": "sunglasses",
+				"productId": 12,
+				"variation": null,
+				"draftCartItem": {
+					"id": 12,
+					"variation": null,
+					"quantity": 4,
+					"wc-gift-demo/message": "Happy birthday!"
+				},
+				"baseProduct": 12,
+				"productVariation": null,
+				"product": 12,
+				"cartItem": null
+			}
+		}
+	]
+}

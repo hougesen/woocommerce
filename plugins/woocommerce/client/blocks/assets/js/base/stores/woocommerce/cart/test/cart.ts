@@ -26,6 +26,10 @@ jest.mock(
 	'@wordpress/interactivity',
 	() => ( {
 		getConfig: jest.fn(),
+		// The store's product scopes module reads these when it loads.
+		getContext: jest.fn(),
+		getServerState: jest.fn( () => ( {} ) ),
+		watch: jest.fn(),
 		store: jest.fn( ( name: string, definition ) => {
 			// The `woocommerce` store is assembled from several `store()`
 			// calls, one per file, which the library merges into one store.
