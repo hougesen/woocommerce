@@ -64,11 +64,13 @@ add_action(
 
 		// Load what the bound props read, as a block that binds them does.
 		$consent = 'I acknowledge that using experimental APIs means my theme or plugin will inevitably break in the next version of WooCommerce';
-		foreach ( $config['surfaces'] ?? array() as $context ) {
-			if ( isset( $context['productId'] ) ) {
-				ProductsStore::load_product( $consent, (int) $context['productId'] );
-				ProductsStore::load_variations( $consent, (int) $context['productId'] );
-			}
+		$product_ids = array_merge(
+			array_column( $config['surfaces'] ?? array(), 'productId' ),
+			array_column( array_column( $config['seeds'] ?? array(), 'draftCartItem' ), 'id' )
+		);
+		foreach ( array_unique( array_map( 'intval', $product_ids ) ) as $product_id ) {
+			ProductsStore::load_product( $consent, $product_id );
+			ProductsStore::load_variations( $consent, $product_id );
 		}
 		BlocksSharedState::load_cart_state( 'I acknowledge that using private APIs means my theme or plugin will inevitably break in the next version of WooCommerce' );
 
