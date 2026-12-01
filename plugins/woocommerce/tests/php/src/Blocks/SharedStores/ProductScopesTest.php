@@ -122,6 +122,52 @@ class ProductScopesTest extends WC_Unit_Test_Case {
 	}
 
 	/**
+	 * @testdox Resolves the variation and the cart line from the product and cart data the loaders load.
+	 */
+	public function test_resolves_scopes_from_loaded_store_api_data(): void {
+		$product      = WC_Helper_Product::create_variation_product();
+		$variation_id = end( $product->get_children() );
+		WC()->cart->empty_cart();
+		WC()->cart->add_to_cart(
+			$variation_id,
+			2,
+			0,
+			array(
+				'attribute_pa_size'   => 'huge',
+				'attribute_pa_colour' => 'blue',
+				'attribute_pa_number' => '1',
+			)
+		);
+		ProductsStore::load_product( 'I acknowledge that using experimental APIs means my theme or plugin will inevitably break in the next version of WooCommerce', $product->get_id() );
+		ProductsStore::load_variations( 'I acknowledge that using experimental APIs means my theme or plugin will inevitably break in the next version of WooCommerce', $product->get_id() );
+		BlocksSharedState::load_cart_state( 'I acknowledge that using private APIs means my theme or plugin will inevitably break in the next version of WooCommerce' );
+
+		$scope = wp_interactivity_state( 'woocommerce' )['findProductScope'](
+			array(
+				'productId' => $product->get_id(),
+				'scopeName' => 'form',
+				'variation' => array(
+					array(
+						'attribute' => 'size',
+						'value'     => 'huge',
+					),
+					array(
+						'attribute' => 'colour',
+						'value'     => 'blue',
+					),
+					array(
+						'attribute' => 'number',
+						'value'     => '1',
+					),
+				),
+			)
+		);
+
+		$this->assertSame( $variation_id, $scope['productVariation']['id'] ?? null );
+		$this->assertSame( 2, $scope['cartItem']['quantity'] ?? null );
+	}
+
+	/**
 	 * @testdox The single product template names the page's product as the woocommerce store's template.
 	 */
 	public function test_single_product_template_names_the_product(): void {

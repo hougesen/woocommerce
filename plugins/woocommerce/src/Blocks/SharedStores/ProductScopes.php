@@ -242,9 +242,9 @@ final class ProductScopes {
 				$base_product = $state['products'][ $product_id ] ?? null;
 
 				if ( is_array( $base_product ) && 'variable' === ( $base_product['type'] ?? null ) && null !== $variation ) {
-					foreach ( $base_product['variations'] ?? array() as $summary ) {
-						if ( self::selection_matches_entries( $variation, $summary['attributes'] ?? array(), $base_product ) ) {
-							$paired_id         = $summary['id'] ?? null;
+					foreach ( self::field( $base_product, 'variations' ) ?? array() as $summary ) {
+						if ( self::selection_matches_entries( $variation, self::field( $summary, 'attributes' ) ?? array(), $base_product ) ) {
+							$paired_id         = self::field( $summary, 'id' );
 							$product_variation = $state['productVariations'][ $paired_id ] ?? null;
 							break;
 						}
@@ -312,13 +312,13 @@ final class ProductScopes {
 	 * "any" attribute) matches any value the selection gives it.
 	 *
 	 * @param array|null $selection    The selection: `attribute` and `value` pairs.
-	 * @param array      $entries      The entries: `name` and `value` pairs.
+	 * @param iterable   $entries      The entries: `name` and `value` pairs, as arrays or objects.
 	 * @param array|null $base_product The product whose attribute terms map term names to slugs.
 	 * @return bool
 	 */
-	private static function selection_matches_entries( ?array $selection, array $entries, ?array $base_product ): bool {
+	private static function selection_matches_entries( ?array $selection, iterable $entries, ?array $base_product ): bool {
 		foreach ( $entries as $entry ) {
-			$name     = (string) ( $entry['name'] ?? '' );
+			$name     = (string) self::field( $entry, 'name' );
 			$selected = null;
 
 			foreach ( $selection ?? array() as $candidate ) {
@@ -332,7 +332,7 @@ final class ProductScopes {
 				return false;
 			}
 
-			if ( null !== ( $entry['value'] ?? null ) && ! self::values_match( $name, $entry['value'], $selected['value'] ?? null, $base_product ) ) {
+			if ( null !== self::field( $entry, 'value' ) && ! self::values_match( $name, self::field( $entry, 'value' ), $selected['value'] ?? null, $base_product ) ) {
 				return false;
 			}
 		}
@@ -380,14 +380,14 @@ final class ProductScopes {
 			return true;
 		}
 
-		foreach ( $base_product['attributes'] ?? array() as $attribute ) {
-			if ( ! self::attribute_names_match( (string) ( $attribute['name'] ?? '' ), $attribute_name ) ) {
+		foreach ( self::field( $base_product, 'attributes' ) ?? array() as $attribute ) {
+			if ( ! self::attribute_names_match( (string) self::field( $attribute, 'name' ), $attribute_name ) ) {
 				continue;
 			}
 
-			foreach ( $attribute['terms'] ?? array() as $term ) {
-				if ( ( $term['slug'] ?? null ) === $value || ( $term['name'] ?? null ) === $value ) {
-					return ( $term['slug'] ?? null ) === $other || ( $term['name'] ?? null ) === $other;
+			foreach ( self::field( $attribute, 'terms' ) ?? array() as $term ) {
+				if ( self::field( $term, 'slug' ) === $value || self::field( $term, 'name' ) === $value ) {
+					return self::field( $term, 'slug' ) === $other || self::field( $term, 'name' ) === $other;
 				}
 			}
 
@@ -410,6 +410,22 @@ final class ProductScopes {
 		);
 
 		return $normalize( $name ) === $normalize( $other );
+	}
+
+	/**
+	 * A field of product data, which the Store API gives as an array or an object (variation summaries,
+	 * attributes and terms).
+	 *
+	 * @param mixed  $data The product data.
+	 * @param string $key  The field.
+	 * @return mixed The field's value, or null when there is none.
+	 */
+	private static function field( $data, string $key ) {
+		if ( is_array( $data ) ) {
+			return $data[ $key ] ?? null;
+		}
+
+		return is_object( $data ) ? ( $data->$key ?? null ) : null;
 	}
 
 	/**
