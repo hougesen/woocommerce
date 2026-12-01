@@ -2,6 +2,7 @@
  * Internal dependencies
  */
 import type {
+	DraftCartItem,
 	ProductScope,
 	ProductScopeContext,
 	ProductScopesState,
@@ -273,6 +274,27 @@ describe( 'woocommerce store – product scopes', () => {
 			draftCartItem: { id: 11, quantity: 5 },
 			product: 11,
 			cartItem: 'cap',
+		} );
+	} );
+
+	it( 'reports only the draft props it holds as its own, and reads quantity 1 once it is deleted', () => {
+		const state = load();
+		const { draftCartItem } = scopeIn( state, {
+			productId: 10,
+			scopeName: 'beanie',
+		} );
+		draftCartItem.quantity = 3;
+
+		expect( Object.hasOwn( draftCartItem, 'quantity' ) ).toBe( true );
+		expect( Object.hasOwn( draftCartItem, 'wc-gift-demo/message' ) ).toBe(
+			false
+		);
+
+		delete ( draftCartItem as Partial< DraftCartItem > ).quantity;
+
+		expect( draftCartItem.quantity ).toBe( 1 );
+		expect( state.productScopes.beanie ).toEqual( {
+			draftCartItem: { id: 10 },
 		} );
 	} );
 

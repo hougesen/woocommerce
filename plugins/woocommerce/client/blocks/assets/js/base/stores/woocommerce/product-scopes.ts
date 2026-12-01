@@ -349,7 +349,12 @@ const createProductScope = ( source: ScopeSource ): ProductScope => {
 		}
 	};
 
-	const identityKeys = [ 'id', 'variation', 'quantity' ];
+	// Props the draft always has: deleting `quantity` makes it read 1 again,
+	// and the product and selection are cleared by writing `null` instead.
+	const alwaysPresentKeys = [ 'id', 'variation', 'quantity' ];
+	const hasDraftKey = ( key: string | symbol ): boolean =>
+		alwaysPresentKeys.includes( key as string ) ||
+		key in ( source.record()?.draftCartItem ?? {} );
 	const readDraft = ( key: string ): unknown => {
 		if ( key === 'id' ) {
 			return identity().productId;
@@ -378,7 +383,7 @@ const createProductScope = ( source: ScopeSource ): ProductScope => {
 			return true;
 		},
 		deleteProperty: ( _target, key ) => {
-			if ( ! source.writable || identityKeys.includes( key as string ) ) {
+			if ( ! source.writable || key === 'id' || key === 'variation' ) {
 				return false;
 			}
 			const draft = source.record()?.draftCartItem;
@@ -389,15 +394,13 @@ const createProductScope = ( source: ScopeSource ): ProductScope => {
 		},
 		ownKeys: () => [
 			...new Set( [
-				...identityKeys,
+				...alwaysPresentKeys,
 				...Object.keys( source.record()?.draftCartItem ?? {} ),
 			] ),
 		],
-		has: ( _target, key ) =>
-			identityKeys.includes( key as string ) ||
-			key in ( source.record()?.draftCartItem ?? {} ),
+		has: ( _target, key ) => hasDraftKey( key ),
 		getOwnPropertyDescriptor: ( _target, key ) =>
-			typeof key === 'string'
+			typeof key === 'string' && hasDraftKey( key )
 				? {
 						configurable: true,
 						enumerable: true,
