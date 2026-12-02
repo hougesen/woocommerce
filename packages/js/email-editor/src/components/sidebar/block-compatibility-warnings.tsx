@@ -15,11 +15,33 @@ export const hasBackgroundImageSupport = ( nameOrType: string ) => {
 	return backgroundSupport && backgroundSupport?.backgroundImage !== false;
 };
 
+type BackgroundSettings = { background?: { backgroundImage?: boolean } };
+
+type ThemeFeatures = BackgroundSettings & {
+	blocks?: Record< string, BackgroundSettings >;
+};
+
 export function BlockCompatibilityWarnings(): JSX.Element {
 	// Select the currently selected block
 	const selectedBlock = useSelect(
 		( sel ) => sel( 'core/block-editor' ).getSelectedBlock(),
 		[]
+	);
+
+	// This component renders outside of the block, so useSettings() can't read the block's own settings here.
+	const isBackgroundImageEnabled = useSelect(
+		( sel ) => {
+			const { __experimentalFeatures: features } = sel(
+				'core/block-editor'
+			).getSettings() as { __experimentalFeatures?: ThemeFeatures };
+			return (
+				features?.blocks?.[ selectedBlock?.name ]?.background
+					?.backgroundImage ??
+				features?.background?.backgroundImage ??
+				false
+			);
+		},
+		[ selectedBlock?.name ]
 	);
 
 	// Check if the selected block has enabled border configuration
@@ -59,20 +81,21 @@ export function BlockCompatibilityWarnings(): JSX.Element {
 					</Notice>
 				</Fill>
 			) }
-			{ hasBackgroundImageSupport( selectedBlock?.name ) && (
-				<Fill name="InspectorControlsBackground">
-					<Notice
-						className="woocommerce-grid-full-width"
-						status="warning"
-						isDismissible={ false }
-					>
-						{ __(
-							'Select a background color for email clients that do not support background images.',
-							__i18n_text_domain__
-						) }
-					</Notice>
-				</Fill>
-			) }
+			{ isBackgroundImageEnabled &&
+				hasBackgroundImageSupport( selectedBlock?.name ) && (
+					<Fill name="InspectorControlsBackground">
+						<Notice
+							className="woocommerce-grid-full-width"
+							status="warning"
+							isDismissible={ false }
+						>
+							{ __(
+								'Select a background color for email clients that do not support background images.',
+								__i18n_text_domain__
+							) }
+						</Notice>
+					</Fill>
+				) }
 		</>
 	);
 }
