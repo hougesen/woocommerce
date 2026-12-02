@@ -22,6 +22,10 @@ const SECTIONS = [
 			body.includes( 'Test using WordPress Playground' ),
 	},
 	{
+		id: 'ai-review',
+		legacy: () => false,
+	},
+	{
 		id: 'size',
 		legacy: ( body ) =>
 			body.includes( '<sub>compressed-size-action</sub>' ),
