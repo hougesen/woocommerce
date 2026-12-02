@@ -48,7 +48,8 @@ defined( 'ABSPATH' ) || exit;
  * values the call sent. A refusal there rolls the call back too. When a query hits a
  * deadlock, a lock wait timeout or a snapshot conflict with a parallel call, the call rolls
  * back and fails with a WP_Error instead of reporting the write. A rollback drops the
- * object caches of the objects the call saved or deleted. It does not undo what a sync
+ * object caches of the objects the call saved or deleted, and of the products whose stock
+ * wc_update_product_stock() changed during the save. It does not undo what a sync
  * did outside the database, such as an HTTP request, and it does nothing on a
  * table engine without transactions. The other steps must not save, send email
  * or make HTTP requests.
@@ -314,6 +315,15 @@ abstract class ActionableAbility extends Ability {
 			return self::join_refusals( $refused );
 		}
 
+		// A status change or a line change can change the stock of products that are not among the objects.
+		$stock_changed = array();
+		$track_stock   = static function ( $product ) use ( &$stock_changed ): void {
+			if ( $product instanceof \WC_Product ) {
+				$stock_changed[] = $product;
+			}
+		};
+		add_action( 'woocommerce_product_before_set_stock', $track_stock );
+		add_action( 'woocommerce_variation_before_set_stock', $track_stock );
 		try {
 			$saved = DatabaseTransaction::run(
 				function () use ( $subject, $objects, $sent, $enabled ) {
@@ -322,11 +332,14 @@ abstract class ActionableAbility extends Ability {
 				}
 			);
 		} catch ( \Throwable $e ) {
-			self::forget_rolled_back_objects( $objects, array_merge( $this->get_deleted_objects(), $this->get_trashed_objects() ) );
+			self::forget_rolled_back_objects( $objects, array_merge( $this->get_deleted_objects(), $this->get_trashed_objects(), $stock_changed ) );
 			throw $e;
+		} finally {
+			remove_action( 'woocommerce_product_before_set_stock', $track_stock );
+			remove_action( 'woocommerce_variation_before_set_stock', $track_stock );
 		}
 		if ( is_wp_error( $saved ) ) {
-			self::forget_rolled_back_objects( $objects, array_merge( $this->get_deleted_objects(), $this->get_trashed_objects() ) );
+			self::forget_rolled_back_objects( $objects, array_merge( $this->get_deleted_objects(), $this->get_trashed_objects(), $stock_changed ) );
 			return $saved;
 		}
 
@@ -387,7 +400,7 @@ abstract class ActionableAbility extends Ability {
 	 * product instance cache and the price lookup cache are separate from the post cache.
 	 *
 	 * @param array<int, array{0: \WC_Data, 1: array, 2: string}> $objects The primary object and the secondary objects.
-	 * @param \WC_Data[]                                          $deleted The objects the call deleted.
+	 * @param \WC_Data[]                                          $deleted The objects the call deleted, and the products whose stock it changed.
 	 */
 	private static function forget_rolled_back_objects( array $objects, array $deleted = array() ): void {
 		$product_cache = wc_get_container()->get( ProductCache::class );
