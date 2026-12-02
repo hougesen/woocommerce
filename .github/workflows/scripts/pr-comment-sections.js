@@ -151,8 +151,9 @@ const SIZE_TABLE_LIMIT = 20000;
 /**
  * Turns the comment compressed-size-action renders into the size section.
  *
- * The whole section is one fold, labelled with the size change. A table too long for the
- * comment is left to the Compressed Size check.
+ * The size change and total stay visible on one line, so a reader scanning
+ * the PR sees them. Only the table of changed files is folded, and it is
+ * left out when no file changed enough to be listed.
  *
  * @param {string} report The action's `comment-body` output.
  * @return {string} Section body.
@@ -163,21 +164,33 @@ const formatSizeSection = ( report ) => {
 		.filter(
 			( line ) => ! line.includes( 'compressed-size-action</sub>' )
 		);
-	const change =
+	const value = ( label ) =>
 		lines
-			.find( ( line ) => line.startsWith( '**Size Change:**' ) )
-			?.replace( '**Size Change:**', '' )
-			.trim() ?? 'unknown';
+			.find( ( line ) => line.startsWith( `**${ label }:**` ) )
+			?.replace( `**${ label }:**`, '' )
+			.trim();
+	const change = value( 'Size Change' ) ?? 'unknown';
+	const total = value( 'Total Size' );
 	const details = lines
-		.filter( ( line ) => ! line.startsWith( '**Size Change:**' ) )
+		.filter(
+			( line ) => ! /^\*\*(Size Change|Total Size):\*\*/.test( line )
+		)
 		.join( '\n' )
 		.trim();
+	const summary = `📦 **Bundle size:** ${ change }${
+		total ? `, total ${ total }` : ''
+	}`;
+
+	if ( ! details ) {
+		return summary;
+	}
+
 	const table =
 		details.length > SIZE_TABLE_LIMIT
 			? 'The table is too long for this comment. See the **Compressed Size** check.'
 			: details;
 
-	return `<details>\n<summary>📦 Bundle size: ${ change }</summary>\n\n${ table }\n\n</details>`;
+	return `${ summary }\n\n<details>\n<summary>Changed files</summary>\n\n${ table }\n\n</details>`;
 };
 
 module.exports = {
