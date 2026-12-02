@@ -101,9 +101,11 @@ describe( 'Checkout regulatory fields block', () => {
 			} );
 		} );
 
-		expect(
-			screen.getByRole( 'textbox', { name: 'CPF/CNPJ' } )
-		).toBeInvalid();
+		const input = screen.getByRole( 'textbox', { name: 'CPF/CNPJ' } );
+		expect( input ).toBeInvalid();
+		expect( input ).toHaveAccessibleDescription(
+			expect.stringContaining( 'Please enter a valid CPF or CNPJ.' )
+		);
 		// The notice is also announced to screen readers in a hidden live region, which is not counted here.
 		expect(
 			screen.getAllByText( 'Please enter a valid CPF or CNPJ.', {

@@ -15,14 +15,16 @@ import { checkoutStore } from '@woocommerce/block-data';
  */
 import { useRegulatoryFields } from './use-regulatory-fields';
 
+const NOTICES_ID = 'wc-block-checkout-regulatory-fields-notices';
+
 const Block = (): JSX.Element => {
 	const fields = useRegulatoryFields();
 	const values = useSelect(
 		( select ) => select( checkoutStore ).getRegulatoryFields(),
 		[]
 	);
-	// The server's message for a rejected value is shown in the notice above the fields,
-	// so the input only shows its error state and does not repeat the message.
+	// The server's message for a rejected value is shown in the notice above the fields. The input shows
+	// its error state and points to that notice as its description, without repeating the message.
 	const hasServerErrorNotice = useSelect(
 		( select ) =>
 			select( noticesStore )
@@ -34,9 +36,11 @@ const Block = (): JSX.Element => {
 
 	return (
 		<>
-			<StoreNoticesContainer
-				context={ noticeContexts.REGULATORY_FIELDS }
-			/>
+			<div id={ NOTICES_ID }>
+				<StoreNoticesContainer
+					context={ noticeContexts.REGULATORY_FIELDS }
+				/>
+			</div>
 			{ fields.map( ( field ) => (
 				<ValidatedTextInput
 					key={ field.id }
@@ -46,6 +50,9 @@ const Block = (): JSX.Element => {
 					label={ field.label }
 					required={ field.required }
 					showError={ ! hasServerErrorNotice }
+					ariaDescribedBy={
+						hasServerErrorNotice ? NOTICES_ID : undefined
+					}
 					value={ values[ field.id ] || '' }
 					onChange={ ( value ) =>
 						__internalSetRegulatoryFields( {
