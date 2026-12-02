@@ -54,10 +54,10 @@ class ClassicCheckoutTest extends WC_Unit_Test_Case {
 		WC()->customer->set_billing_country( 'BR' );
 
 		ob_start();
-		$this->sut->handle_woocommerce_checkout_after_customer_details();
+		$this->sut->handle_woocommerce_checkout_shipping();
 		$html = ob_get_clean();
 
-		$this->assertStringStartsWith( '<div class="woocommerce-regulatory-fields"><div class="col2-set"><div class="col-1"><h3>Identification details</h3>', $html );
+		$this->assertStringStartsWith( '<div class="woocommerce-regulatory-fields"><h3>Identification details</h3>', $html );
 		$this->assertStringContainsString( 'name="regulatory_br_tax_id"', $html );
 		$this->assertStringContainsString( 'CPF/CNPJ', $html );
 	}
@@ -69,7 +69,7 @@ class ClassicCheckoutTest extends WC_Unit_Test_Case {
 		WC()->customer->set_billing_country( 'US' );
 
 		ob_start();
-		$this->sut->handle_woocommerce_checkout_after_customer_details();
+		$this->sut->handle_woocommerce_checkout_shipping();
 		$html = ob_get_clean();
 
 		$this->assertSame( '<div class="woocommerce-regulatory-fields"></div>', $html );
