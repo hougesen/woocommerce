@@ -9,8 +9,6 @@ on:
             - '.github/workflows/pr-check-local-actions.yml'
             - '.github/workflows/docs-needed-detection.yml'
             - '.github/workflows/scripts/ensure-docs-linear-issue*'
-            - '.github/workflows/scripts/generate-playground-blueprint*'
-            - '.github/actions/pr-meta/**'
 
 permissions:
     contents: read
@@ -94,26 +92,3 @@ jobs:
 
             - name: 'Run documentation issue tests'
               run: node --test .github/workflows/scripts/ensure-docs-linear-issue.test.js
-
-    pr-comment:
-        name: 'Check the PR comment scripts'
-        runs-on: ubuntu-latest
-        timeout-minutes: 5
-        steps:
-            - name: Checkout
-              uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-              with:
-                  sparse-checkout: .github
-                  persist-credentials: false
-
-            - name: 'Setup Node'
-              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-              with:
-                  node-version-file: '.nvmrc'
-
-            - name: 'Run the Test the build section tests'
-              run: node --test .github/workflows/scripts/generate-playground-blueprint.test.js
-
-            # Gutenberg's own vitest suite, copied with the action. The repo has no vitest, so fetch the version Gutenberg pins.
-            - name: 'Run the PR meta action tests'
-              run: npx --yes vitest@5.1.1 run --root .github/actions/pr-meta

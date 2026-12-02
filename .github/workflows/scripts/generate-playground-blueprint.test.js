@@ -13,6 +13,21 @@ const RUN_ID = 123456;
 const PR_NUMBER = 789;
 const BRANCH = 'fix/some-bug';
 
+const createGithub = ( comments ) => {
+	const calls = { created: [], updated: [] };
+	return {
+		calls,
+		paginate: async () => comments,
+		rest: {
+			issues: {
+				listComments: async () => ( { data: comments } ),
+				createComment: async ( args ) => calls.created.push( args ),
+				updateComment: async ( args ) => calls.updated.push( args ),
+			},
+		},
+	};
+};
+
 const context = {
 	repo: { owner: 'woocommerce', repo: 'woocommerce' },
 	issue: { number: PR_NUMBER },
@@ -95,9 +110,30 @@ test( 'comment lists the three options for the pull request', () => {
 	);
 } );
 
-test( 'section links the build of this run for this pull request', () => {
-	const body = run( { context } );
+test( 'writes the build section and deletes the standalone comment', async () => {
+	const github = createGithub( [
+		{
+			id: 1,
+			user: { login: 'someone', type: 'User' },
+			body: '## Test the build',
+		},
+		{
+			id: 5,
+			user: { login: 'github-actions[bot]', type: 'Bot' },
+			body: '## Test using WordPress Playground\n...',
+		},
+	] );
+	github.rest.issues.deleteComment = async ( args ) =>
+		( github.calls.deleted ??= [] ).push( args.comment_id );
 
-	assert.ok( body.includes( 'artifact%3Dplugins-123456%26pr%3D789' ) );
-	assert.ok( body.includes( 'branches.woocommerce=fix/some-bug' ) );
+	await run( { github, context } );
+
+	assert.equal( github.calls.created.length, 1 );
+	assert.equal( github.calls.created[ 0 ].issue_number, 789 );
+	assert.ok(
+		github.calls.created[ 0 ].body.includes(
+			'<!-- pr-comment:section:build -->'
+		)
+	);
+	assert.deepEqual( github.calls.deleted, [ 5 ] );
 } );

@@ -25,7 +25,7 @@ on:
             - '!.github/**'
             - '.github/workflows/pr-build-live-branch.yml'
             - '.github/workflows/scripts/generate-playground-blueprint.js'
-            - '.github/actions/pr-meta/**'
+            - '.github/workflows/scripts/pr-comment-sections.js'
 
 concurrency:
     group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
@@ -124,8 +124,8 @@ jobs:
                     --form-string "plugins=$PLUGIN_DATA" \
                     --form-string "secret=$SECRET"
 
-    pr-meta:
-        name: Update PR meta comment
+    comment:
+        name: Update the PR comment
         needs: build
         if: needs.build.outputs.built == 'true' && ! github.event.pull_request.head.repo.fork
         runs-on: ubuntu-latest
@@ -133,33 +133,21 @@ jobs:
         permissions:
             contents: read
             pull-requests: write
-        # Every writer of the PR meta comment shares this group. The default
-        # `queue: single` would cancel a pending writer once a third arrived,
-        # silently dropping its section.
+        # Every writer of the PR comment shares this group. The default queue
+        # would cancel a waiting writer once a third arrives, dropping its section.
         concurrency:
-            group: pr-meta-${{ github.event.number }}
+            group: pr-comment-${{ github.event.pull_request.number }}
             cancel-in-progress: false
             queue: max
         steps:
             - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
               with:
-                  sparse-checkout: |
-                      .github/actions/pr-meta
-                      .github/workflows/scripts
+                  sparse-checkout: .github/workflows/scripts
                   persist-credentials: false
 
-            - name: Build the "Test the build" section
-              id: body
+            - name: Write the "Test the build" section
               uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
               with:
-                  result-encoding: string
                   script: |
                       const { run } = require('./.github/workflows/scripts/generate-playground-blueprint');
-                      return run({ context });
-
-            - uses: ./.github/actions/pr-meta
-              with:
-                  repo-token: ${{ secrets.GITHUB_TOKEN }}
-                  section: build
-                  body: ${{ steps.body.outputs.result }}
-                  retire-comments-matching: '## Test the build'
+                      await run({ github, context });

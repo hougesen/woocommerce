@@ -1,3 +1,5 @@
+const { writeSection } = require( './pr-comment-sections' );
+
 // A store with no products has little to review, and a preview has nobody to add one.
 const CREATE_SAMPLE_PRODUCT_PHP = `<?php
 require '/wordpress/wp-load.php';
@@ -145,24 +147,25 @@ The Playground link is valid for 30 days from when this section was last updated
 </details>
 `;
 
-/**
- * Builds the "Test the build" section of the PR meta comment.
- *
- * @param {Object} options
- * @param {Object} options.context Workflow context from actions/github-script.
- * @return {string} Section body in Markdown.
- */
-const run = ( { context } ) =>
-	generateCommentBody( {
-		prNumber: context.issue.number,
-		branch: context.payload.pull_request.head.ref,
-		playgroundUrl: generatePlaygroundUrl(
-			generateWordpressPlaygroundBlueprint(
-				context.runId,
-				context.issue.number
-			)
-		),
+async function run( { github, context } ) {
+	const playgroundUrl = generatePlaygroundUrl(
+		generateWordpressPlaygroundBlueprint(
+			context.runId,
+			context.issue.number
+		)
+	);
+
+	await writeSection( {
+		github,
+		context,
+		id: 'build',
+		body: generateCommentBody( {
+			prNumber: context.issue.number,
+			branch: context.payload.pull_request.head.ref,
+			playgroundUrl,
+		} ),
 	} );
+}
 
 module.exports = {
 	run,

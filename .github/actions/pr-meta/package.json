@@ -1,6 +1,0 @@
-{
-	"name": "@woocommerce/pr-meta",
-	"private": true,
-	"description": "Copied from WordPress/gutenberg tools/pr-meta. Node runs its TypeScript sources as ES modules.",
-	"type": "module"
-}

@@ -29,7 +29,7 @@ on:
             - '!docs/**'
             - '!bin/**'
             - '.github/workflows/pr-assess-bundle-size.yml'
-            - '.github/actions/pr-meta/**'
+            - '.github/workflows/scripts/pr-comment-sections.js'
 
 concurrency:
     group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
@@ -47,6 +47,8 @@ jobs:
         permissions:
             contents: read
             checks: write
+        outputs:
+            report: ${{ steps.size.outputs.comment-body }}
 
         steps:
             - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -76,65 +78,36 @@ jobs:
                   clean-script: '--if-present clean:build'
                   minimum-change-threshold: 100
                   omit-unchanged: true
-                  # Report a check rather than a comment, leaving the size report
-                  # to the PR meta comment. Not on a fork: its token cannot create
-                  # a check, and the check path, unlike the comment path, does not
-                  # catch that failure.
+                  # The full table goes to a check; the PR comment gets the summary below.
+                  # Not on a fork, whose token cannot create a check.
                   use-check: ${{ ! github.event.pull_request.head.repo.fork }}
 
-            - name: Save the size report
-              if: ${{ !cancelled() && steps.size.outputs.comment-body }}
-              env:
-                  # Through the environment, never interpolated into the script.
-                  BODY: ${{ steps.size.outputs.comment-body }}
-              run: |
-                  mkdir -p "${RUNNER_TEMP}/pr-meta"
-                  # Drop the action's own footer, which the PR meta comment replaces.
-                  printf '%s' "$BODY" | sed '/compressed-size-action<\/sub>/d' > "${RUNNER_TEMP}/pr-meta/body.md"
-
-            - name: Upload the size report
-              if: ${{ !cancelled() && steps.size.outputs.comment-body }}
-              uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-              with:
-                  name: pr-meta--bundle-size
-                  path: ${{ runner.temp }}/pr-meta
-                  if-no-files-found: ignore
-
-    pr-meta:
-        name: Update PR meta comment
+    comment:
+        name: Update the PR comment
         needs: build
-        # Runs even when the build failed, so a stale size report is cleared.
-        # Skipped on a fork, whose token cannot write a comment.
-        if: ${{ !cancelled() && needs.build.result != 'skipped' && ! github.event.pull_request.head.repo.fork }}
+        if: ${{ ! cancelled() && needs.build.outputs.report != '' && ! github.event.pull_request.head.repo.fork }}
         runs-on: ubuntu-latest
         timeout-minutes: 5
         permissions:
             contents: read
             pull-requests: write
-        # Every writer of the PR meta comment shares this group. The default
-        # `queue: single` would cancel a pending writer once a third arrived,
-        # silently dropping its section.
+        # Every writer of the PR comment shares this group. The default queue
+        # would cancel a waiting writer once a third arrives, dropping its section.
         concurrency:
-            group: pr-meta-${{ github.event.number }}
+            group: pr-comment-${{ github.event.pull_request.number }}
             cancel-in-progress: false
             queue: max
         steps:
             - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
               with:
-                  sparse-checkout: .github/actions/pr-meta
+                  sparse-checkout: .github/workflows/scripts
                   persist-credentials: false
 
-            - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-              continue-on-error: true
+            - name: Write the "Bundle size" section
+              uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+              env:
+                  REPORT: ${{ needs.build.outputs.report }}
               with:
-                  name: pr-meta--bundle-size
-                  path: pr-meta
-
-            - uses: ./.github/actions/pr-meta
-              with:
-                  repo-token: ${{ secrets.GITHUB_TOKEN }}
-                  section: bundle-size
-                  body-path: pr-meta/body.md
-                  commit-sha: ${{ github.event.pull_request.head.sha }}
-                  run-url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-                  retire-comments-matching: '<sub>compressed-size-action</sub>'
+                  script: |
+                      const { writeSection, formatSizeSection } = require('./.github/workflows/scripts/pr-comment-sections');
+                      await writeSection({ github, context, id: 'size', body: formatSizeSection(process.env.REPORT) });
