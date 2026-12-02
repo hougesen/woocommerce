@@ -17,20 +17,12 @@ const BOT_LOGIN = 'github-actions[bot]';
 const SECTIONS = [
 	{
 		id: 'build',
-		heading: '🧪 Test the build',
 		legacy: ( body ) =>
 			body.includes( '## Test the build' ) ||
 			body.includes( 'Test using WordPress Playground' ),
 	},
 	{
-		id: 'testing',
-		heading: '📋 Testing guidelines',
-		legacy: ( body ) =>
-			body.includes( 'Apart from reviewing the code changes' ),
-	},
-	{
 		id: 'size',
-		heading: '📦 Bundle size',
 		legacy: ( body ) =>
 			body.includes( '<sub>compressed-size-action</sub>' ),
 	},
@@ -73,14 +65,12 @@ const renderComment = ( sections ) => {
 		return '';
 	}
 
-	const rendered = ids.map( ( id ) => {
-		const heading = SECTIONS.find(
-			( section ) => section.id === id
-		)?.heading;
-		return `${ heading ? `### ${ heading }\n\n` : '' }<!-- pr-comment:section:${ id } -->\n${ sections.get(
-			id
-		) }\n<!-- /pr-comment:section:${ id } -->`;
-	} );
+	const rendered = ids.map(
+		( id ) =>
+			`<!-- pr-comment:section:${ id } -->\n${ sections.get(
+				id
+			) }\n<!-- /pr-comment:section:${ id } -->`
+	);
 
 	return `${ COMMENT_MARKER }\n${ rendered.join( '\n\n' ) }\n`;
 };
@@ -161,7 +151,7 @@ const SIZE_TABLE_LIMIT = 20000;
 /**
  * Turns the comment compressed-size-action renders into the size section.
  *
- * The headline stays visible and the table folds. A table too long for the
+ * The whole section is one fold, labelled with the size change. A table too long for the
  * comment is left to the Compressed Size check.
  *
  * @param {string} report The action's `comment-body` output.
@@ -173,10 +163,11 @@ const formatSizeSection = ( report ) => {
 		.filter(
 			( line ) => ! line.includes( 'compressed-size-action</sub>' )
 		);
-	const headline =
+	const change =
 		lines
 			.find( ( line ) => line.startsWith( '**Size Change:**' ) )
-			?.trim() ?? '**Size Change:** unknown';
+			?.replace( '**Size Change:**', '' )
+			.trim() ?? 'unknown';
 	const details = lines
 		.filter( ( line ) => ! line.startsWith( '**Size Change:**' ) )
 		.join( '\n' )
@@ -186,10 +177,7 @@ const formatSizeSection = ( report ) => {
 			? 'The table is too long for this comment. See the **Compressed Size** check.'
 			: details;
 
-	return `<details>\n<summary>${ headline.replace(
-		/\*\*/g,
-		''
-	) }</summary>\n\n${ table }\n\n</details>`;
+	return `<details>\n<summary>📦 Bundle size: ${ change }</summary>\n\n${ table }\n\n</details>`;
 };
 
 module.exports = {

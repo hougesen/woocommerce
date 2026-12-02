@@ -120,29 +120,18 @@ const generateCommentBody = ( {
 	prNumber,
 	branch,
 	playgroundUrl,
-} ) => `:test_tube: **[Test this pull request with WordPress Playground](${ playgroundUrl })**: a store with the setup wizard skipped and a sample product. It runs in your browser.
+} ) => `🧪 **[Test this PR in WordPress Playground](${ playgroundUrl })**
 
 <details>
-<summary>More ways to test: Jetpack Beta, Jurassic Ninja, and Playground limits</summary>
+<summary>More ways to test</summary>
 
-#### Jetpack Beta
+**Playground** gives you a store with the setup wizard skipped and a sample product. It runs on SQLite with no public address, so webhooks and payment callbacks cannot reach it. The link works for 30 days after this comment was last updated; push a commit that changes plugin code to refresh it.
 
-- Install and activate [Jetpack Beta](https://jetpack.com/beta/#download-and-install).
-- Use this build by searching for PR number \`${ prNumber }\` or branch name \`${ branch }\` in your-test.site/wp-admin/admin.php?page=jetpack-beta&plugin=woocommerce
+**Jetpack Beta**: install [Jetpack Beta](https://jetpack.com/beta/#download-and-install), then search for PR \`${ prNumber }\` or branch \`${ branch }\` in your-test.site/wp-admin/admin.php?page=jetpack-beta&plugin=woocommerce
 
-#### Jurassic Ninja - available for logged-in A12s
-
-:warning: Log in at [jurassic.ninja](https://jurassic.ninja/) first. Without a login, the link below takes you to the Jurassic Ninja homepage and no site is created.
-
-:rocket: [Launch a JN site with this branch](${ generateJurassicNinjaUrl(
+**Jurassic Ninja**, for logged-in A12s: log in at [jurassic.ninja](https://jurassic.ninja/) first, then [launch a site with this branch](${ generateJurassicNinjaUrl(
 	branch
-) }) :rocket:
-
-#### WordPress Playground limits
-
-:information_source: [WordPress Playground](https://developer.wordpress.org/playground/) is an experimental project that creates a full WordPress instance entirely within the browser. The site runs on SQLite and has no public address, so webhooks and payment provider callbacks cannot reach it.
-
-The Playground link is valid for 30 days from when this section was last updated. You can update it by closing/reopening the PR or pushing a commit that changes plugin code.
+) }).
 
 </details>
 `;

@@ -95,17 +95,17 @@ test( 'comment lists the three options for the pull request', () => {
 
 	assert.ok(
 		body.startsWith(
-			':test_tube: **[Test this pull request with WordPress Playground](https://playground.wordpress.net/#blueprint)**'
+			'🧪 **[Test this PR in WordPress Playground](https://playground.wordpress.net/#blueprint)**'
 		)
 	);
 	assert.ok(
 		body.includes(
-			'searching for PR number `789` or branch name `fix/some-bug` in your-test.site/wp-admin/admin.php?page=jetpack-beta&plugin=woocommerce'
+			'search for PR `789` or branch `fix/some-bug` in your-test.site/wp-admin/admin.php?page=jetpack-beta&plugin=woocommerce'
 		)
 	);
 	assert.ok(
 		body.includes(
-			'[Launch a JN site with this branch](https://jurassic.ninja/create/?jetpack-beta&nojetpack&branches.woocommerce=fix/some-bug)'
+			'[launch a site with this branch](https://jurassic.ninja/create/?jetpack-beta&nojetpack&branches.woocommerce=fix/some-bug)'
 		)
 	);
 } );
