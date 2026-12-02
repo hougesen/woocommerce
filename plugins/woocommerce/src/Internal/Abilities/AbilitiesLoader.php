@@ -188,6 +188,7 @@ class AbilitiesLoader {
 				'object_id_callback'   => $data_id,
 				'object_type_callback' => $data_type,
 				'clean_cache_callback' => array( __CLASS__, 'clean_product_cache' ),
+				'query_args'           => array( 'meta_query', 'tax_query', 'include_ids', 'exclude_ids' ),
 			)
 		);
 		ExtensibleAbilities::register_resource(
@@ -236,6 +237,7 @@ class AbilitiesLoader {
 					$customer->delete_meta_cache();
 					clean_user_cache( $id );
 				},
+				'query_args'           => array( 'include_ids' ),
 			)
 		);
 		ExtensibleAbilities::register_resource(

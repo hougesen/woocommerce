@@ -101,6 +101,11 @@ class ExtensibleAbilities {
 	private const QUERY_ARG_KEYS = array( 'meta_query', 'tax_query', 'include_ids', 'exclude_ids' );
 
 	/**
+	 * Query arguments that a filter callback can return when its resource does not name them.
+	 */
+	private const DEFAULT_QUERY_ARG_KEYS = array( 'meta_query', 'include_ids', 'exclude_ids' );
+
+	/**
 	 * Type names that the REST schema check knows. It accepts any value for another name.
 	 */
 	private const JSON_TYPES = array( 'array', 'boolean', 'integer', 'null', 'number', 'object', 'string' );
@@ -132,6 +137,10 @@ class ExtensibleAbilities {
 	 *                                          caches of the object. Core calls it when it rolls back a call that saved
 	 *                                          or deleted the object, so a later read in the same request does not see
 	 *                                          the rolled back rows.
+	 *     @type string[] $query_args           Optional. The query arguments that the filters of the resource may
+	 *                                          return: `meta_query`, `tax_query`, `include_ids` and `exclude_ids`.
+	 *                                          Defaults to `meta_query`, `include_ids` and `exclude_ids`. Name only
+	 *                                          the arguments that the list ability of the resource applies.
 	 * }
 	 */
 	public static function register_resource( string $resource_name, array $args = array() ): void {
@@ -152,6 +161,11 @@ class ExtensibleAbilities {
 
 		if ( isset( $args['clean_cache_callback'] ) && ! is_callable( $args['clean_cache_callback'] ) ) {
 			wc_doing_it_wrong( __METHOD__, sprintf( 'The "clean_cache_callback" argument of the "%s" resource must be callable.', $resource_name ), '11.5.0' );
+			return;
+		}
+
+		if ( isset( $args['query_args'] ) && ( ! is_array( $args['query_args'] ) || ! empty( array_diff( $args['query_args'], self::QUERY_ARG_KEYS ) ) ) ) {
+			wc_doing_it_wrong( __METHOD__, sprintf( 'The "query_args" argument of the "%1$s" resource must list only %2$s.', $resource_name, implode( ', ', self::QUERY_ARG_KEYS ) ), '11.5.0' );
 			return;
 		}
 
@@ -406,11 +420,10 @@ class ExtensibleAbilities {
 	 *     @type string   $filter    Filter name inside the namespace, such as `subscribable`.
 	 *     @type array    $schema    JSON schema of the value. Its `description` tells agents how to use the filter.
 	 *     @type callable $callback  Receives the value, sanitized with the schema, and returns query arguments:
-	 *                               a `meta_query`, for products also a `tax_query`, `include_ids` or
-	 *                               `exclude_ids`. Core adds each one to the query with AND. Return a
-	 *                               WP_Error to refuse the value. A `tax_query` is accepted only for
-	 *                               `product`. Any other key, a `tax_query` for another resource, or a key other
-	 *                               than `include_ids` for `customer`, fails the call.
+	 *                               the `query_args` that its resource accepts, such as a `meta_query`,
+	 *                               `include_ids` or `exclude_ids`. Core adds each one to the query with AND.
+	 *                               Return a WP_Error to refuse the value. A key that the resource does
+	 *                               not accept fails the call.
 	 *                               `include_ids` and `exclude_ids` are lists of object IDs. Use them for
 	 *                               data that is not meta, such as order items or a table of the extension:
 	 *                               query that data and return the IDs that match. Core keeps the IDs that
@@ -538,6 +551,7 @@ class ExtensibleAbilities {
 			return $query_args;
 		}
 
+		$allowed = self::$resources[ $resource_name ]['query_args'] ?? self::DEFAULT_QUERY_ARG_KEYS;
 		foreach ( self::$filters[ $resource_name ] ?? array() as $namespace => $filters ) {
 			foreach ( $filters as $filter => $args ) {
 				if ( ! is_array( $input['filters']['extensions'][ $namespace ] ?? null ) || ! array_key_exists( $filter, $input['filters']['extensions'][ $namespace ] ) ) {
@@ -560,9 +574,7 @@ class ExtensibleAbilities {
 				}
 				if (
 					! is_array( $clauses )
-					|| ! empty( array_diff_key( $clauses, array_flip( self::QUERY_ARG_KEYS ) ) )
-					|| ( 'product' !== $resource_name && isset( $clauses['tax_query'] ) )
-					|| ( 'customer' === $resource_name && ! empty( array_diff_key( $clauses, array( 'include_ids' => true ) ) ) )
+					|| ! empty( array_diff_key( $clauses, array_flip( $allowed ) ) )
 					|| in_array( false, array_map( 'is_array', $clauses ), true )
 				) {
 					return new \WP_Error(

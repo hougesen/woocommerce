@@ -869,6 +869,39 @@ class ExtensibleAbilitiesTest extends \WC_REST_Unit_Test_Case {
 	}
 
 	/**
+	 * @testdox Should accept only the query arguments that the resource of a filter names.
+	 */
+	public function test_a_filter_returns_only_the_query_args_of_its_resource(): void {
+		$tax_query = array( array( 'taxonomy' => 'ticket_tag' ) );
+		$register  = static function () use ( $tax_query ) {
+			foreach ( array(
+				'tagged' => array( 'tax_query' => $tax_query ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+				'meta'   => array( 'meta_query' => array( array( 'key' => 'gift' ) ) ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+			) as $filter => $clauses ) {
+				ExtensibleAbilities::register_query_filter(
+					array(
+						'resource'  => 'ticket',
+						'namespace' => 'test-ext',
+						'filter'    => $filter,
+						'schema'    => array( 'type' => 'boolean' ),
+						'callback'  => static fn() => $clauses,
+					)
+				);
+			}
+		};
+		$this->add_test_action( 'woocommerce_extensible_abilities_resources_init', static fn() => ExtensibleAbilities::register_resource( 'ticket', array_merge( self::get_ticket_resource_args(), array( 'query_args' => array( 'tax_query' ) ) ) ) );
+		$this->add_test_action( 'woocommerce_extensible_abilities_init', $register );
+		$this->get_ability( 'woocommerce/products-query' );
+
+		$tagged = ExtensibleAbilities::get_query_args( 'ticket', array( 'filters' => array( 'extensions' => array( 'test-ext' => array( 'tagged' => true ) ) ) ) );
+		$meta   = ExtensibleAbilities::get_query_args( 'ticket', array( 'filters' => array( 'extensions' => array( 'test-ext' => array( 'meta' => true ) ) ) ) );
+
+		$this->assertSame( array( 'tax_query' => array( $tax_query ) ), $tagged ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+		$this->assertWPError( $meta );
+		$this->assertSame( 'woocommerce_ability_extension_filter_failed', $meta->get_error_code() );
+	}
+
+	/**
 	 * @testdox Should refuse a filter whose namespace or name is only numbers.
 	 */
 	public function test_a_filter_with_a_numeric_slug_is_refused(): void {
