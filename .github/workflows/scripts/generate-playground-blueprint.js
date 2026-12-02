@@ -1,9 +1,3 @@
-const https = require( 'https' );
-
-const COMMENT_HEADING = 'Test the build';
-// Heading of the comment this script posted before it listed more than Playground.
-const LEGACY_COMMENT_HEADING = 'Test using WordPress Playground';
-
 // A store with no products has little to review, and a preview has nobody to add one.
 const CREATE_SAMPLE_PRODUCT_PHP = `<?php
 require '/wordpress/wp-load.php';
@@ -120,15 +114,21 @@ const generateJurassicNinjaUrl = ( branch ) =>
 		branch
 	).replace( /%2F/g, '/' ) }`;
 
-const generateCommentBody = ( { prNumber, branch, playgroundUrl } ) => `
-## ${ COMMENT_HEADING }
+const generateCommentBody = ( {
+	prNumber,
+	branch,
+	playgroundUrl,
+} ) => `:test_tube: **[Test this pull request with WordPress Playground](${ playgroundUrl })**: a store with the setup wizard skipped and a sample product. It runs in your browser.
 
-### Option 1. Jetpack Beta
+<details>
+<summary>More ways to test: Jetpack Beta, Jurassic Ninja, and Playground limits</summary>
+
+#### Jetpack Beta
 
 - Install and activate [Jetpack Beta](https://jetpack.com/beta/#download-and-install).
 - Use this build by searching for PR number \`${ prNumber }\` or branch name \`${ branch }\` in your-test.site/wp-admin/admin.php?page=jetpack-beta&plugin=woocommerce
 
-### Option 2. Jurassic Ninja - available for logged-in A12s
+#### Jurassic Ninja - available for logged-in A12s
 
 :warning: Log in at [jurassic.ninja](https://jurassic.ninja/) first. Without a login, the link below takes you to the Jurassic Ninja homepage and no site is created.
 
@@ -136,61 +136,33 @@ const generateCommentBody = ( { prNumber, branch, playgroundUrl } ) => `
 	branch
 ) }) :rocket:
 
-### Option 3. WordPress Playground - runs in your browser
-
-:test_tube: [Test this pull request with WordPress Playground](${ playgroundUrl }): a store with the setup wizard skipped and a sample product.
+#### WordPress Playground limits
 
 :information_source: [WordPress Playground](https://developer.wordpress.org/playground/) is an experimental project that creates a full WordPress instance entirely within the browser. The site runs on SQLite and has no public address, so webhooks and payment provider callbacks cannot reach it.
 
-Note that the Playground URL is valid for 30 days from when this comment was last updated. You can update it by closing/reopening the PR or pushing a commit that changes plugin code.
+The Playground link is valid for 30 days from when this section was last updated. You can update it by closing/reopening the PR or pushing a commit that changes plugin code.
+
+</details>
 `;
 
-const isBuildComment = ( comment ) =>
-	comment.user.type === 'Bot' &&
-	( comment.body.includes( COMMENT_HEADING ) ||
-		comment.body.includes( LEGACY_COMMENT_HEADING ) );
-
-async function run( { github, context, core } ) {
-	const commentInfo = {
-		owner: context.repo.owner,
-		repo: context.repo.repo,
-		issue_number: context.issue.number,
-	};
-
-	const comments = ( await github.rest.issues.listComments( commentInfo ) )
-		.data;
-	let existingCommentId = null;
-
-	for ( const currentComment of comments ) {
-		if ( isBuildComment( currentComment ) ) {
-			existingCommentId = currentComment.id;
-			break;
-		}
-	}
-
-	const defaultSchema = generateWordpressPlaygroundBlueprint(
-		context.runId,
-		context.issue.number
-	);
-
-	const body = generateCommentBody( {
+/**
+ * Builds the "Test the build" section of the PR meta comment.
+ *
+ * @param {Object} options
+ * @param {Object} options.context Workflow context from actions/github-script.
+ * @return {string} Section body in Markdown.
+ */
+const run = ( { context } ) =>
+	generateCommentBody( {
 		prNumber: context.issue.number,
 		branch: context.payload.pull_request.head.ref,
-		playgroundUrl: generatePlaygroundUrl( defaultSchema ),
+		playgroundUrl: generatePlaygroundUrl(
+			generateWordpressPlaygroundBlueprint(
+				context.runId,
+				context.issue.number
+			)
+		),
 	} );
-
-	if ( existingCommentId ) {
-		await github.rest.issues.updateComment( {
-			owner: commentInfo.owner,
-			repo: commentInfo.repo,
-			comment_id: existingCommentId,
-			body: body,
-		} );
-	} else {
-		commentInfo.body = body;
-		await github.rest.issues.createComment( commentInfo );
-	}
-}
 
 module.exports = {
 	run,
@@ -198,5 +170,4 @@ module.exports = {
 	generatePlaygroundUrl,
 	generateJurassicNinjaUrl,
 	generateCommentBody,
-	isBuildComment,
 };
