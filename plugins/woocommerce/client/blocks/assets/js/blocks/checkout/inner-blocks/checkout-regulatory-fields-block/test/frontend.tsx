@@ -45,7 +45,77 @@ const renderWith = ( regulatoryFields: CartResponseRegulatoryField[] ) => {
 	);
 };
 
+const REJECTION_NOTICE_CONTEXT = 'wc/checkout/regulatory-fields';
+
+/**
+ * Adds the notice the checkout shows when the server rejects a regulatory field value.
+ */
+const rejectValue = () => {
+	act( () => {
+		void dispatch( noticesStore ).createErrorNotice(
+			'Please enter a valid CPF or CNPJ.',
+			{
+				id: 'woocommerce_rest_invalid_regulatory_field',
+				context: REJECTION_NOTICE_CONTEXT,
+			}
+		);
+	} );
+};
+
+const getRejectionNotices = () =>
+	select( noticesStore ).getNotices( REJECTION_NOTICE_CONTEXT );
+
 describe( 'Checkout regulatory fields block', () => {
+	afterEach( () => {
+		act( () => {
+			void dispatch( noticesStore ).removeNotice(
+				'woocommerce_rest_invalid_regulatory_field',
+				REJECTION_NOTICE_CONTEXT
+			);
+			void dispatch( checkoutStore ).__internalSetRegulatoryFields( {
+				br_tax_id: '',
+			} );
+		} );
+	} );
+
+	it( 'keeps the rejection notice while the shopper has not changed the rejected value', () => {
+		renderWith( [ BRAZIL_TAX_ID ] );
+
+		rejectValue();
+
+		expect( getRejectionNotices() ).toHaveLength( 1 );
+	} );
+
+	it( 'removes the rejection notice once the shopper changes the value', async () => {
+		const user = userEvent.setup();
+		renderWith( [ BRAZIL_TAX_ID ] );
+		rejectValue();
+
+		// eslint-disable-next-line testing-library/no-unnecessary-act -- The store updates each keystroke triggers settle after user.type() returns.
+		await act( async () => {
+			await user.type(
+				screen.getByRole( 'textbox', { name: 'CPF/CNPJ' } ),
+				'5'
+			);
+		} );
+
+		expect( getRejectionNotices() ).toHaveLength( 0 );
+	} );
+
+	it( 'removes the rejection notice when no regulatory field applies to the cart any more', () => {
+		renderWith( [ BRAZIL_TAX_ID ] );
+		rejectValue();
+
+		act( () => {
+			dispatch( cartStore ).receiveCart( {
+				...previewCart,
+				regulatory_fields: [],
+			} );
+		} );
+
+		expect( getRejectionNotices() ).toHaveLength( 0 );
+	} );
+
 	it( 'shows nothing when no regulatory field applies to the cart', () => {
 		const { container } = renderWith( [] );
 

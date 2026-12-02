@@ -33,10 +33,7 @@ import { removeNoticesForField } from '@woocommerce/base-utils';
 /**
  * Internal dependencies
  */
-import {
-	noticeContexts,
-	shouldRetry,
-} from '../../../../assets/js/base/context/event-emit';
+import { shouldRetry } from '../../../../assets/js/base/context/event-emit';
 import {
 	CONTACT_FORM_KEYS,
 	ORDER_FORM_KEYS,
@@ -303,14 +300,5 @@ export const clearFieldErrorNotices = ( data: CheckoutPutData ) => {
 		noticeFields.forEach( ( field ) => {
 			removeNoticesForField( field );
 		} );
-	}
-
-	// The server stores regulatory field values as typed and only checks them when the order is placed,
-	// so a saved value means the shopper has changed the one the server rejected.
-	if ( isObject( data?.regulatory_fields ) ) {
-		removeNoticesForField(
-			'woocommerce_rest_invalid_regulatory_field',
-			noticeContexts.REGULATORY_FIELDS
-		);
 	}
 };

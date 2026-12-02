@@ -14,6 +14,7 @@ import { useCheckoutBlockContext } from '@woocommerce/blocks/checkout/context';
 import Block from './block';
 import attributes from './attributes';
 import { useRegulatoryFields } from './use-regulatory-fields';
+import { useClearRejectionNotice } from './use-clear-rejection-notice';
 
 const FrontendBlock = ( {
 	title,
@@ -28,6 +29,7 @@ const FrontendBlock = ( {
 } ) => {
 	const { showFormStepNumbers } = useCheckoutBlockContext();
 	const fields = useRegulatoryFields();
+	useClearRejectionNotice();
 	const checkoutIsProcessing = useSelect(
 		( select ) => select( checkoutStore ).isProcessing(),
 		[]
