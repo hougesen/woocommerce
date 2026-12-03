@@ -107,7 +107,7 @@ async function writeSection( { github, context, id, body } ) {
 			...issue,
 			per_page: 100,
 		} )
-	).filter( ( comment ) => comment.user.login === BOT_LOGIN );
+	).filter( ( comment ) => comment.user?.login === BOT_LOGIN );
 	const existing = comments.find( ( comment ) =>
 		comment.body.startsWith( COMMENT_MARKER )
 	);
@@ -159,7 +159,7 @@ const SIZE_TABLE_LIMIT = 20000;
  * the PR sees them. Only the table of changed files is folded, and it is
  * left out when no file changed enough to be listed.
  *
- * @param {string} report The action's `comment-body` output.
+ * @param {string} report The report compressed-size-action writes to its check.
  * @return {string} Section body.
  */
 const formatSizeSection = ( report ) => {

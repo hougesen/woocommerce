@@ -47,8 +47,6 @@ jobs:
         permissions:
             contents: read
             checks: write
-        outputs:
-            report: ${{ steps.size.outputs.comment-body }}
 
         steps:
             - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -85,11 +83,12 @@ jobs:
     comment:
         name: Update the PR comment
         needs: build
-        if: ${{ ! cancelled() && needs.build.outputs.report != '' && ! github.event.pull_request.head.repo.fork }}
+        if: ${{ needs.build.result == 'success' && ! github.event.pull_request.head.repo.fork }}
         runs-on: ubuntu-latest
         timeout-minutes: 5
         permissions:
             contents: read
+            checks: read
             pull-requests: write
         # Every writer of the PR comment shares this group. The default queue
         # would cancel a waiting writer once a third arrives, dropping its section.
@@ -105,9 +104,19 @@ jobs:
 
             - name: Write the "Bundle size" section
               uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
-              env:
-                  REPORT: ${{ needs.build.outputs.report }}
               with:
+                  # Read the report from the check: an environment variable fails above 128 KB.
                   script: |
                       const { writeSection, formatSizeSection } = require('./.github/workflows/scripts/pr-comment-sections');
-                      await writeSection({ github, context, id: 'size', body: formatSizeSection(process.env.REPORT) });
+                      const { data: { check_runs: runs } } = await github.rest.checks.listForRef({
+                          ...context.repo,
+                          ref: context.payload.pull_request.head.sha,
+                          check_name: 'Compressed Size',
+                          status: 'completed',
+                      });
+                      const latest = runs.sort((a, b) => b.completed_at.localeCompare(a.completed_at))[0];
+                      if (!latest?.output?.summary) {
+                          core.setFailed('No "Compressed Size" check with a report for this commit.');
+                          return;
+                      }
+                      await writeSection({ github, context, id: 'size', body: formatSizeSection(latest.output.summary) });
